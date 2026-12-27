@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine SEO checks with curl, from the command line</title>
+<meta name="description" content="Nine short curl commands that show status codes, redirects, noindex, canonical, robots.txt, sitemap size and nofollow links for any web page.">
+<link rel="canonical" href="https://enisazemi-ea.github.io/">
+<style>
+:root{--ink:#14213d;--soft:#475069;--line:#dfe3ea;--code:#f4f6f9;--accent:#0f766e;--bg:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#eef1f6;--soft:#b4bccb;--line:#2c3547;--code:#1a2233;--accent:#5eead4;--bg:#10151f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 20px 72px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.3;margin:40px 0 8px}
+p,li{color:var(--soft)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.93em}
+a{color:var(--accent)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Nine SEO checks with curl</h1>
+<p>You do not need a tool to see what a search engine gets from a page. These commands run on macOS and Linux, and on Windows in Git Bash or WSL. Replace <code>https://example.com/page/</code> with your own address.</p>
+
+<h2>1. The status code</h2>
+<pre>curl -s -o /dev/null -w "%{http_code}\n" https://example.com/page/</pre>
+<p>200 is a normal page. 404 is missing, 301 and 308 are permanent redirects, 5xx is a server error.</p>
+
+<h2>2. Every step of a redirect</h2>
+<pre>curl -sIL http://example.com/page | grep -iE "^(HTTP|location)"</pre>
+<p>One redirect is fine. If you see three or more, link straight to the last address.</p>
+
+<h2>3. A noindex in the header</h2>
+<pre>curl -sI https://example.com/page/ | grep -i x-robots-tag</pre>
+<p>This one is easy to miss, because it is not in the HTML. No output means that there is no such header.</p>
+
+<h2>4. A noindex in the HTML</h2>
+<pre>curl -s https://example.com/page/ | grep -io '&lt;meta[^&gt;]*name="robots"[^&gt;]*&gt;'</pre>
+
+<h2>5. The canonical address</h2>
+<pre>curl -s https://example.com/page/ | grep -io '&lt;link[^&gt;]*rel="canonical"[^&gt;]*&gt;'</pre>
+<p>It should name the address that you want in the results. If it names another page, that is what you are asking Google to show.</p>
+
+<h2>6. The rules in robots.txt</h2>
+<pre>curl -s https://example.com/robots.txt</pre>
+<p>Look for <code>Disallow: /</code> under <code>User-agent: *</code>. It blocks the whole site.</p>
+
+<h2>7. The number of addresses in the sitemap</h2>
+<pre>curl -s https://example.com/sitemap.xml | grep -o '&lt;loc&gt;' | wc -l</pre>
+<p>If the file is a sitemap index, you count the sitemaps in it, so open one of them and count again.</p>
+
+<h2>8. Is the text there without JavaScript?</h2>
+<pre>curl -s https://example.com/page/ | grep -c "a sentence from the page"</pre>
+<p>0 means that the sentence is not in the first HTML, or that a tag sits in the middle of it. Try a shorter piece before you worry.</p>
+
+<h2>9. Is a link to you followed?</h2>
+<pre>curl -s https://example.com/article/ | grep -io '&lt;a[^&gt;]*yourdomain\.com[^&gt;]*&gt;'</pre>
+<p>Read the <code>rel</code> part. <code>nofollow</code>, <code>ugc</code> and <code>sponsored</code> tell Google not to count the link like a normal one. No <code>rel</code>, or only <code>noopener</code>, is a followed link.</p>
+
+<h2>What curl does not show</h2>
+<p>These commands read the page as it leaves the server. They do not render it, they do not tell you whether it is in the index, and some sites answer curl differently than a browser. For the index, use URL Inspection in Google Search Console.</p>
+
+<h2>Without a terminal</h2>
+<ul>
+<li><a href="https://enisazemi.me/tools/website-check/">Free SEO check</a>: 15 points for one page, in the browser</li>
+<li><a href="https://enisazemi.me/articles/crawled-not-indexed-ten-page-test/">Crawled, not indexed</a>: a test with ten pages and what it proved</li>
+<li><a href="https://enisazemi.me/services/technical-seo/">Technical SEO</a>: if you would rather have somebody do it</li>
+</ul>
+
+<footer><p>Written by <a href="https://enisazemi.me/">Enis Azemi</a>, freelance SEO consultant in New Rochelle, New York. An AI assistant helped to write and test the commands, in December 2026.</p></footer>
+</main>
+</body>
+</html>
